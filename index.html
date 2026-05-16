@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Generala</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: #1a1a1a;
+    color: #f0ead6;
+    font-family: Georgia, serif;
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: #111;
+    border-bottom: 2px solid #c9a84c;
+    padding: 16px 16px 12px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header h1 {
+    font-size: 1.8rem;
+    color: #c9a84c;
+    letter-spacing: 0.12em;
+    margin-bottom: 2px;
+  }
+  .header .sub {
+    font-size: 0.6rem;
+    color: #666;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn {
+    font-family: Georgia, serif;
+    font-size: 0.75rem;
+    padding: 7px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    border: 1px solid #c9a84c;
+    background: transparent;
+    color: #c9a84c;
+    min-height: 36px;
+  }
+  .btn.danger { border-color: #c0392b; color: #e05050; }
+  .btn:active { opacity: 0.7; }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    /* Min width = cat col + pts col + at least 1 player */
+    min-width: 280px;
+  }
+
+  /* Sticky first two columns */
+  th.col-cat, td.col-cat {
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    background: #1a1a1a;
+    min-width: 110px;
+    max-width: 130px;
+    text-align: left;
+    padding: 8px 6px 8px 10px;
+    font-size: 0.78rem;
+    color: #bbb;
+    white-space: nowrap;
+    border-right: 1px solid #444;
+  }
+  th.col-cat { background: #111; color: #c9a84c; font-size: 0.7rem; }
+
+  th, td {
+    border-bottom: 1px solid #2a2a2a;
+    padding: 6px 8px;
+    text-align: center;
+    font-size: 0.82rem;
+  }
+  th { background: #111; color: #c9a84c; }
+
+  /* Section rows */
+  tr.sec td {
+    background: #1e2e1e;
+    color: #5a8a5a;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-bottom: 1px solid #2a3a2a;
+  }
+  tr.sec td.col-cat { background: #1e2e1e; border-right-color: #2a3a2a; }
+
+  /* Bonus row */
+  tr.bonus td { background: #1a251a; }
+  tr.bonus td.col-cat { background: #1a251a; color: #5a8a5a; }
+  .bonus-val { font-size: 0.8rem; }
+
+  /* Subtotal / Total */
+  tr.subtot td { background: #222; border-top: 2px solid #555; }
+  tr.subtot td.col-cat { background: #222; color: #888; font-size: 0.72rem; }
+  tr.tot td { background: #1a1600; border-top: 2px solid #c9a84c; }
+  tr.tot td.col-cat { background: #1a1600; color: #c9a84c; font-size: 0.85rem; font-style: normal; }
+
+  td.total-val { font-size: 1.15rem; font-weight: bold; color: #c9a84c; }
+  td.total-val.winner { color: #fff; }
+  td.sub-val { color: #777; font-size: 0.78rem; }
+
+  /* Score input — big touch targets */
+  input.score {
+    width: 56px;
+    height: 38px;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 4px;
+    color: #f0ead6;
+    text-align: center;
+    font-size: 1rem;
+    font-family: Georgia, serif;
+    -webkit-appearance: none;
+    appearance: none;
+    touch-action: manipulation;
+  }
+  input.score:focus { outline: none; border-color: #c9a84c; background: #1a1600; }
+
+  /* Player header cell */
+  th.player-th { min-width: 80px; }
+  .player-cell { display: flex; align-items: center; justify-content: center; gap: 4px; }
+  input.player-name {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #555;
+    color: #c9a84c;
+    font-family: Georgia, serif;
+    font-size: 0.85rem;
+    text-align: center;
+    width: 70px;
+    padding: 2px 2px;
+    touch-action: manipulation;
+  }
+  input.player-name:focus { outline: none; border-bottom-color: #c9a84c; }
+  button.rm {
+    background: none;
+    border: none;
+    color: #555;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 2px 4px;
+    line-height: 1;
+    min-width: 24px;
+    min-height: 24px;
+  }
+  button.rm:active { color: #c0392b; }
+
+  /* Legend */
+  .legend {
+    margin: 14px 16px 0;
+    text-align: center;
+    font-size: 0.62rem;
+    color: #444;
+    letter-spacing: 0.06em;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Generala</h1>
+  <div class="sub">Planilla de puntaje</div>
+  <div class="controls">
+    <button class="btn" id="btnAdd">+ Jugador</button>
+    <button class="btn danger" id="btnReset">Reiniciar</button>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead id="thead"></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<div class="legend">
+  Ingresa el puntaje logrado en cada categoria, o 0 si no lo lograste<br>
+  Bonus superior: llegar a 63 puntos o mas suma +35 puntos extra
+</div>
+
+<script>
+var CATS = [
+  { section: 'SUPERIOR' },
+  { id: 'c1',  name: 'Unos',           pts: 'x1', max: 5   },
+  { id: 'c2',  name: 'Doses',          pts: 'x2', max: 10  },
+  { id: 'c3',  name: 'Treses',         pts: 'x3', max: 15  },
+  { id: 'c4',  name: 'Cuatros',        pts: 'x4', max: 20  },
+  { id: 'c5',  name: 'Cincos',         pts: 'x5', max: 25  },
+  { id: 'c6',  name: 'Seises',         pts: 'x6', max: 30  },
+  { id: 'bon', name: 'Bonus (>=63)',   pts: '+35', bonus: true },
+  { section: 'INFERIOR' },
+  { id: 'esc', name: 'Escalera',       pts: '25'  },
+  { id: 'ful', name: 'Full house',     pts: '30'  },
+  { id: 'pok', name: 'Poker',          pts: '40'  },
+  { id: 'gen', name: 'Generala',       pts: '50'  },
+  { id: 'dbl', name: 'Gen. Doble',     pts: '100' }
+];
+
+var UPPER = ['c1','c2','c3','c4','c5','c6'];
+var players = ['Jugador 1', 'Jugador 2'];
+var scores = [];
+
+function newScore() {
+  var o = {};
+  CATS.forEach(function(c) { if (c.id && !c.bonus) o[c.id] = null; });
+  return o;
+}
+
+function init() {
+  scores = players.map(function() { return newScore(); });
+}
+init();
+
+function getUpperSum(pi) {
+  return UPPER.reduce(function(s, id) { return s + (scores[pi][id] || 0); }, 0);
+}
+
+function getTotal(pi) {
+  var up = getUpperSum(pi);
+  var bonus = up >= 63 ? 35 : 0;
+  var low = 0;
+  CATS.forEach(function(c) {
+    if (c.id && !c.bonus && UPPER.indexOf(c.id) === -1) {
+      low += scores[pi][c.id] || 0;
+    }
+  });
+  return up + bonus + low;
+}
+
+function render() {
+  renderHead();
+  renderBody();
+}
+
+function renderHead() {
+  var thead = document.getElementById('thead');
+  thead.innerHTML = '';
+  var tr = document.createElement('tr');
+
+  var th0 = document.createElement('th');
+  th0.className = 'col-cat';
+  th0.textContent = 'Categoria';
+  tr.appendChild(th0);
+
+  players.forEach(function(name, pi) {
+    var th = document.createElement('th');
+    th.className = 'player-th';
+    var div = document.createElement('div');
+    div.className = 'player-cell';
+
+    var inp = document.createElement('input');
+    inp.className = 'player-name';
+    inp.type = 'text';
+    inp.value = name;
+    inp.setAttribute('data-pi', String(pi));
+    inp.addEventListener('input', function() {
+      players[parseInt(this.getAttribute('data-pi'))] = this.value;
+    });
+    div.appendChild(inp);
+
+    if (players.length > 1) {
+      var btn = document.createElement('button');
+      btn.className = 'rm';
+      btn.textContent = 'x';
+      btn.setAttribute('data-pi', String(pi));
+      btn.addEventListener('click', function() {
+        var idx = parseInt(this.getAttribute('data-pi'));
+        players.splice(idx, 1);
+        scores.splice(idx, 1);
+        render();
+      });
+      div.appendChild(btn);
+    }
+
+    th.appendChild(div);
+    tr.appendChild(th);
+  });
+
+  thead.appendChild(tr);
+}
+
+function renderBody() {
+  var tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+
+  var totals = players.map(function(_, pi) { return getTotal(pi); });
+  var maxTotal = totals.length ? Math.max.apply(null, totals) : 0;
+
+  CATS.forEach(function(cat) {
+    if (cat.section) {
+      var tr = document.createElement('tr');
+      tr.className = 'sec';
+      var td = document.createElement('td');
+      td.className = 'col-cat';
+      td.textContent = cat.section;
+      tr.appendChild(td);
+      // fill remaining cols
+      players.forEach(function() {
+        tr.appendChild(document.createElement('td'));
+      });
+      tbody.appendChild(tr);
+      return;
+    }
+
+    var tr = document.createElement('tr');
+    if (cat.bonus) tr.className = 'bonus';
+
+    var tdCat = document.createElement('td');
+    tdCat.className = 'col-cat';
+    tdCat.textContent = cat.name;
+    if (cat.pts) {
+      var small = document.createElement('span');
+      small.style.color = '#555';
+      small.style.fontSize = '0.65rem';
+      small.style.marginLeft = '4px';
+      small.textContent = cat.pts;
+      tdCat.appendChild(small);
+    }
+    tr.appendChild(tdCat);
+
+    players.forEach(function(_, pi) {
+      var td = document.createElement('td');
+
+      if (cat.bonus) {
+        var up = getUpperSum(pi);
+        var sp = document.createElement('span');
+        sp.className = 'bonus-val';
+        sp.textContent = up >= 63 ? '+35' : (up + '/63');
+        sp.style.color = up >= 63 ? '#5a8a5a' : '#555';
+        td.appendChild(sp);
+      } else {
+        var inp = document.createElement('input');
+        inp.className = 'score';
+        inp.type = 'number';
+        inp.inputMode = 'numeric';
+        inp.pattern = '[0-9]*';
+        inp.min = 0;
+        inp.max = cat.max || 9999;
+        inp.placeholder = '-';
+        var val = scores[pi][cat.id];
+        if (val !== null) inp.value = val;
+        inp.setAttribute('data-pi', String(pi));
+        inp.setAttribute('data-cat', cat.id);
+        inp.addEventListener('change', function() {
+          var idx = parseInt(this.getAttribute('data-pi'));
+          var cid = this.getAttribute('data-cat');
+          var raw = this.value.trim();
+          if (raw === '') {
+            scores[idx][cid] = null;
+          } else {
+            var n = parseInt(raw);
+            scores[idx][cid] = isNaN(n) ? 0 : Math.max(0, n);
+            this.value = scores[idx][cid];
+          }
+          render();
+        });
+        td.appendChild(inp);
+      }
+
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+
+    // Subtotal after upper section
+    if (cat.id === 'c6') {
+      var trSub = document.createElement('tr');
+      trSub.className = 'subtot';
+      var tdL = document.createElement('td');
+      tdL.className = 'col-cat';
+      tdL.textContent = 'Subtotal';
+      trSub.appendChild(tdL);
+      players.forEach(function(_, pi) {
+        var td = document.createElement('td');
+        td.className = 'sub-val';
+        td.textContent = getUpperSum(pi);
+        trSub.appendChild(td);
+      });
+      tbody.appendChild(trSub);
+    }
+  });
+
+  // Total row
+  var trTot = document.createElement('tr');
+  trTot.className = 'tot';
+  var tdL = document.createElement('td');
+  tdL.className = 'col-cat';
+  tdL.textContent = 'TOTAL';
+  trTot.appendChild(tdL);
+  players.forEach(function(_, pi) {
+    var td = document.createElement('td');
+    td.className = 'total-val' + (maxTotal > 0 && totals[pi] === maxTotal ? ' winner' : '');
+    td.textContent = totals[pi];
+    trTot.appendChild(td);
+  });
+  tbody.appendChild(trTot);
+}
+
+document.getElementById('btnAdd').addEventListener('click', function() {
+  if (players.length >= 8) { alert('Maximo 8 jugadores'); return; }
+  players.push('J' + (players.length + 1));
+  scores.push(newScore());
+  render();
+});
+
+document.getElementById('btnReset').addEventListener('click', function() {
+  if (confirm('Reiniciar todos los puntajes?')) {
+    init();
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
